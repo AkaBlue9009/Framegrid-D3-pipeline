@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Frame Grid - Web application for 3D production pipeline." />
+    <meta name="author" content="Michela Cerrone" />
+    <title>Frame Grid</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="app-locked">
+    <div id="auth-overlay">
+      <div class="auth-gate-card">
+        <img class="logo" src="assets/icons/logo.svg" alt="Frame Grid Logo" />
+        <h2>Welcome to FrameGrid</h2>
+        <p>Please login or register to access the 3D production pipeline.</p>
+        <div class="auth-gate-actions">
+          <button class="login_button" id="gate-login-btn">Login</button>
+          <button class="register_button" id="gate-register-btn">Register</button>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="brand">
+        <img class="logo" src="assets/icons/logo.svg" alt="Frame Grid Logo" />
+        <h1 id="title">FrameGrid</h1>
+        <button id="theme-toggle" aria-label="Change theme">
+          <img class="logo_theme icon-sun" src="assets/icons/sun.svg" alt="Light theme" />
+          <img class="logo_theme icon-moon" src="assets/icons/moon.svg" alt="Dark theme" />
+          <span id="theme">Theme</span>
+        </button>
+      </div>
+
+      <nav class="pages">
+        <a href="#" class="nav-link active" data-section="dashboard">Dashboard</a>
+        <a href="#" class="nav-link" data-section="tasks">Tasks</a>
+        <a href="#" class="nav-link" data-section="team">Team</a>
+        <a href="#" class="nav-link" data-section="profile">Profile</a>
+      </nav>
+
+      <div class="user-controls">
+        <span id="user-greeting" style="display: none"></span>
+        <button class="login_button" id="open-login-btn">Login</button>
+        <button class="register_button" id="open-register-btn">Register</button>
+        <button class="login_button" id="logout-btn" style="display: none">Logout</button>
+      </div>
+    </header>
+
+    <dialog id="login_modal" class="app-modal">
+      <form id="loginForm">
+        <h3>Login</h3>
+        <div class="form-field">
+          <label for="login_email">Email:</label>
+          <input type="email" id="login_email" required />
+        </div>
+        <div class="form-field">
+          <label for="login_password">Password:</label>
+          <input type="password" id="login_password" required />
+        </div>
+        <p id="login_error" class="auth-error"></p>
+        <button type="submit">Login</button>
+        <button type="button" id="login_btn-close" class="btn-close">X</button>
+      </form>
+    </dialog>
+
+    <dialog id="register_modal" class="app-modal">
+      <form id="registerForm">
+        <h3>Register</h3>
+        <div class="form-field">
+          <label for="reg_first_name">First Name:</label>
+          <input type="text" id="reg_first_name" required />
+        </div>
+        <div class="form-field">
+          <label for="reg_last_name">Last Name:</label>
+          <input type="text" id="reg_last_name" required />
+        </div>
+        <div class="form-field">
+          <label for="reg_phone">Phone Number:</label>
+          <input type="tel" id="reg_phone" required />
+        </div>
+        <div class="form-field">
+          <label for="reg_email">Email:</label>
+          <input type="email" id="reg_email" required />
+        </div>
+        <div class="form-field">
+          <label for="reg_password">Password:</label>
+          <input type="password" id="reg_password" minlength="4" required />
+        </div>
+        <div class="form-field">
+          <label for="reg_role">Role:</label>
+          <select id="reg_role" required>
+            <option value="Operator">Operator</option>
+            <option value="Supervisor">Supervisor</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="reg_avatar">Profile Image (optional):</label>
+          <input type="file" id="reg_avatar" accept="image/*" />
+        </div>
+        <p id="register_error" class="auth-error"></p>
+        <button type="submit">Create Account</button>
+        <button type="button" id="register_btn-close" class="btn-close">X</button>
+      </form>
+    </dialog>
+
+    <main>
+      <section class="box_dashboard dashboard-item">
+        <article id="active_shots">
+          Active Task
+          <span id="active-shots-count">0</span>
+        </article>
+        <article id="in_progress">
+          In progress
+          <span id="active-progress-count">0</span>
+        </article>
+        <article id="pending_review">
+          Pending Review
+          <span id="active-pending-review-count">0</span>
+        </article>
+        <article id="approved">
+          Approved
+          <span id="active-approved-count">0</span>
+        </article>
+      </section>
+
+      <section class="pipeline_task dashboard-item">
+        <div class="pipeline-container">
+          <h2 id="task_pipeline">Task Pipeline</h2>
+          <table class="pipeline_table">
+            <thead class="table_header">
+              <tr>
+                <th>Shot ID</th>
+                <th>Department</th>
+                <th>Assigned To</th>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Progress Bar</th>
+              </tr>
+            </thead>
+            <tbody id="pipeline_body"></tbody>
+          </table>
+        </div>
+
+        <aside class="recent-activity">
+          <h2>Recent Activity</h2>
+          <ul id="activity-list"></ul>
+        </aside>
+      </section>
+
+      <section class="add_tasks dashboard-item">
+        <button id="button_plus_task">Add a Task</button>
+        <dialog id="addTask_registration" class="app-modal">
+          <form id="taskDetail">
+            <h3>New Task Registration</h3>
+
+            <div class="form-field">
+              <label for="task_name">Task Name:</label>
+              <input type="text" id="task_name" required />
+            </div>
+
+            <div class="form-field">
+              <label for="task_department">Department:</label>
+              <select id="task_department" required>
+                <option value="CONCEPT ART">CONCEPT ART</option>
+                <option value="MODELING">MODELING</option>
+                <option value="SURFACING">SURFACING</option>
+                <option value="RIGGING">RIGGING</option>
+                <option value="ANIMATION">ANIMATION</option>
+                <option value="FINISHING">FINISHING</option>
+                <option value="LIGHTING">LIGHTING</option>
+                <option value="COMPOSITING">COMPOSITING</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="task_assigned">Assigned To:</label>
+              <select id="task_assigned" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="task_project">Project Name:</label>
+              <input type="text" id="task_project" required />
+            </div>
+
+            <div class="form-field">
+              <label for="task_status">Status:</label>
+              <select id="task_status" required>
+                <option value="Active">Active</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Pending Review">Pending Review</option>
+                <option value="Approved">Approved</option>
+              </select>
+            </div>
+
+            <button type="submit">Task Submit</button>
+            <button type="button" id="task_btn-close" class="btn-close">X</button>
+          </form>
+        </dialog>
+      </section>
+
+      <section id="section-tasks" class="extra-section" style="display: none">
+        <h2 id="tasks-section-title">Tasks by Department</h2>
+
+        <div id="department-filters" class="department-filters">
+          <button type="button" class="dept-filter-btn active" data-dept="ALL">ALL</button>
+          <button type="button" class="dept-filter-btn" data-dept="CONCEPT ART">CONCEPT ART</button>
+          <button type="button" class="dept-filter-btn" data-dept="MODELING">MODELING</button>
+          <button type="button" class="dept-filter-btn" data-dept="SURFACING">SURFACING</button>
+          <button type="button" class="dept-filter-btn" data-dept="RIGGING">RIGGING</button>
+          <button type="button" class="dept-filter-btn" data-dept="ANIMATION">ANIMATION</button>
+          <button type="button" class="dept-filter-btn" data-dept="FINISHING">FINISHING</button>
+          <button type="button" class="dept-filter-btn" data-dept="LIGHTING">LIGHTING</button>
+          <button type="button" class="dept-filter-btn" data-dept="COMPOSITING">COMPOSITING</button>
+        </div>
+
+        <table class="pipeline_table">
+          <thead class="table_header">
+            <tr>
+              <th>Shot ID</th>
+              <th>Department</th>
+              <th>Assigned To</th>
+              <th>Project</th>
+              <th>Change Status</th>
+              <th>Progress Bar</th>
+            </tr>
+          </thead>
+          <tbody id="tasks_section_body"></tbody>
+        </table>
+      </section>
+
+      <section id="section-team" class="extra-section" style="display: none">
+        <h2>Team</h2>
+        <div id="team-grid" class="team-grid"></div>
+      </section>
+
+      <section id="section-profile" class="extra-section" style="display: none">
+        <h2>Profile</h2>
+        <div id="profile-content"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 FrameGrid — 3D Production Pipeline</p>
+      <p>Developed by Michela Cerrone | v1.0</p>
+    </footer>
+
+    <script src="FrameGrid_Dashboard.js"></script>
+  </body>
+</html>
