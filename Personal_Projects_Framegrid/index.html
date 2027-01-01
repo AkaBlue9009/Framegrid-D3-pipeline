@@ -59,8 +59,26 @@
           <input type="password" id="login_password" required />
         </div>
         <p id="login_error" class="auth-error"></p>
+        <button type="button" id="open-reset-btn" class="link-btn">Forgot password?</button>
         <button type="submit">Login</button>
         <button type="button" id="login_btn-close" class="btn-close">X</button>
+      </form>
+    </dialog>
+
+    <dialog id="reset_modal" class="app-modal">
+      <form id="resetForm">
+        <h3>Reset Password</h3>
+        <div class="form-field">
+          <label for="reset_email">Email:</label>
+          <input type="email" id="reset_email" required />
+        </div>
+        <div class="form-field">
+          <label for="reset_password">New Password:</label>
+          <input type="password" id="reset_password" minlength="6" required />
+        </div>
+        <p id="reset_error" class="auth-error"></p>
+        <button type="submit">Update Password</button>
+        <button type="button" id="reset_btn-close" class="btn-close">X</button>
       </form>
     </dialog>
 

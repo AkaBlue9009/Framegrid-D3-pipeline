@@ -4,19 +4,23 @@
 const themeToggleBtn = document.getElementById("theme-toggle");
 const rootElement = document.documentElement;
 
+// Apply saved light theme on page load
 if (localStorage.getItem("theme") === "light") {
   rootElement.setAttribute("data-theme", "light");
 }
 
+// Switch between dark and light theme and save preference
 themeToggleBtn.addEventListener("click", function () {
   const isLight = rootElement.getAttribute("data-theme") === "light";
 
   if (isLight) {
     rootElement.removeAttribute("data-theme");
     localStorage.setItem("theme", "dark");
+    console.log("Dark Theme Set Up");
   } else {
     rootElement.setAttribute("data-theme", "light");
     localStorage.setItem("theme", "light");
+    console.log("Light Theme Set Up");
   }
 });
 
@@ -33,10 +37,13 @@ const userGreeting = document.getElementById("user-greeting");
 
 const loginModal = document.getElementById("login_modal");
 const registerModal = document.getElementById("register_modal");
+const resetModal = document.getElementById("reset_modal");
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
+const resetForm = document.getElementById("resetForm");
 const loginError = document.getElementById("login_error");
 const registerError = document.getElementById("register_error");
+const resetError = document.getElementById("reset_error");
 
 const usersList = [
   {
@@ -83,14 +90,18 @@ const usersList = [
 
 let currentUser = null;
 
+// Open the login modal
 function openLogin() {
   loginError.textContent = "";
   loginModal.showModal();
+  console.log("Login Window Open");
 }
 
+// Open the registration modal
 function openRegister() {
   registerError.textContent = "";
   registerModal.showModal();
+  console.log("Register Window Open");
 }
 
 openLoginBtn.addEventListener("click", openLogin);
@@ -100,12 +111,27 @@ gateRegisterBtn.addEventListener("click", openRegister);
 
 document.getElementById("login_btn-close").addEventListener("click", function () {
   loginModal.close();
+  console.log("Login Window Closed");
 });
 
 document.getElementById("register_btn-close").addEventListener("click", function () {
   registerModal.close();
+  console.log("Register Window Closed");
 });
 
+document.getElementById("open-reset-btn").addEventListener("click", function () {
+  loginModal.close();
+  resetError.textContent = "";
+  resetModal.showModal();
+  console.log("Reset Password Window Open");
+});
+
+document.getElementById("reset_btn-close").addEventListener("click", function () {
+  resetModal.close();
+  console.log("Reset Password Window Closed");
+});
+
+// Update UI visibility and permissions based on currentUser and role
 function updateAuthUI() {
   if (currentUser) {
     document.body.classList.remove("app-locked");
@@ -137,6 +163,7 @@ function updateAuthUI() {
   renderProfileSection();
 }
 
+// Fill the "Assigned To" dropdown with all registered users
 function populateAssignedSelect() {
   const assignedSelect = document.getElementById("task_assigned");
   assignedSelect.innerHTML = "";
@@ -150,6 +177,7 @@ function populateAssignedSelect() {
   }
 }
 
+// Save the new user, log them in, and refresh the interface
 function completeRegistration(newUser) {
   usersList.push(newUser);
   currentUser = newUser;
@@ -160,6 +188,7 @@ function completeRegistration(newUser) {
   registerForm.reset();
 }
 
+// Handle new user registration with password and duplicate email checks
 registerForm.addEventListener("submit", function (e) {
   e.preventDefault();
 
@@ -171,6 +200,26 @@ registerForm.addEventListener("submit", function (e) {
   const role = document.getElementById("reg_role").value;
   const avatarFile = document.getElementById("reg_avatar").files[0];
 
+  if (password.length < 6) {
+    registerError.textContent = "Password must be at least 6 characters.";
+    console.warn("Validation warning: password must be at least 6 characters.");
+    return;
+  }
+
+  if (!/[0-9]/.test(password)) {
+    registerError.textContent = "Password must contain at least one number.";
+    console.warn("Validation warning: password must contain at least one number.");
+    return;
+  }
+
+  for (let i = 0; i < usersList.length; i++) {
+    if (usersList[i].email === email) {
+      registerError.textContent = "An account with this email already exists.";
+      console.warn("Registration warning: email already exists (" + email + ")");
+      return;
+    }
+  }
+
   const newUser = {
     firstName: firstName,
     lastName: lastName,
@@ -181,6 +230,7 @@ registerForm.addEventListener("submit", function (e) {
     role: role,
     avatar: "",
   };
+  console.log(firstName + " Registration complete!");
 
   if (avatarFile) {
     const reader = new FileReader();
@@ -194,6 +244,7 @@ registerForm.addEventListener("submit", function (e) {
   }
 });
 
+// Verify credentials and log the user in
 loginForm.addEventListener("submit", function (e) {
   e.preventDefault();
 
@@ -210,18 +261,64 @@ loginForm.addEventListener("submit", function (e) {
 
   if (!foundUser) {
     loginError.textContent = "Invalid email or password.";
+    console.warn("Something failed in log-in");
     return;
   }
 
   currentUser = foundUser;
+  console.log(currentUser.name + " Successfully logged in!");
   updateAuthUI();
   addRecentActivity("Logged in as " + currentUser.name + " (" + currentUser.role + ")");
   loginModal.close();
   loginForm.reset();
 });
 
+// Update password for an existing email account
+resetForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const email = document.getElementById("reset_email").value.trim().toLowerCase();
+  const newPassword = document.getElementById("reset_password").value;
+
+  if (newPassword.length < 6) {
+    resetError.textContent = "Password must be at least 6 characters.";
+    console.warn("Validation warning: new password must be at least 6 characters.");
+    return;
+  }
+
+  if (!/[0-9]/.test(newPassword)) {
+    resetError.textContent = "Password must contain at least one number.";
+    console.warn("Validation warning: new password must contain at least one number.");
+    return;
+  }
+
+  let foundUser = null;
+  for (let i = 0; i < usersList.length; i++) {
+    if (usersList[i].email === email) {
+      foundUser = usersList[i];
+      break;
+    }
+  }
+
+  if (!foundUser) {
+    resetError.textContent = "No account found with this email.";
+    console.warn("Reset warning: email not found (" + email + ")");
+    return;
+  }
+
+  foundUser.password = newPassword;
+  console.log("Password updated for " + foundUser.email);
+  resetModal.close();
+  resetForm.reset();
+
+  loginError.textContent = "";
+  loginModal.showModal();
+});
+
+// Log out current user and lock the app
 logoutBtn.addEventListener("click", function () {
   addRecentActivity("Logged out: " + currentUser.name);
+  console.log(currentUser.name + " Logged Out");
   currentUser = null;
   updateAuthUI();
 });
@@ -233,6 +330,7 @@ const navLinks = document.querySelectorAll(".nav-link");
 const dashboardItems = document.querySelectorAll(".dashboard-item");
 const extraSections = document.querySelectorAll(".extra-section");
 
+// Switch visible section without reloading the page
 for (let i = 0; i < navLinks.length; i++) {
   navLinks[i].addEventListener("click", function (e) {
     e.preventDefault();
@@ -243,6 +341,7 @@ for (let i = 0; i < navLinks.length; i++) {
     this.classList.add("active");
 
     const page = this.getAttribute("data-section");
+    console.log("Switched to section: " + page);
 
     for (let k = 0; k < extraSections.length; k++) {
       extraSections[k].style.display = "none";
@@ -257,7 +356,14 @@ for (let i = 0; i < navLinks.length; i++) {
       for (let d = 0; d < dashboardItems.length; d++) {
         dashboardItems[d].style.display = "none";
       }
-      document.getElementById("section-" + page).style.display = "";
+
+      const targetSection = document.getElementById("section-" + page);
+      if (!targetSection) {
+        console.error("Section not found: section-" + page);
+        return;
+      }
+
+      targetSection.style.display = "";
 
       if (page === "tasks") renderTasksSection();
       if (page === "team") renderTeamSection();
@@ -280,10 +386,12 @@ addTaskBtn.addEventListener("click", function (e) {
 
   populateAssignedSelect();
   modal.showModal();
+  console.log("New Task window opened");
 });
 
 closeTaskBtn.addEventListener("click", function () {
   modal.close();
+  console.log("New Task window closed");
 });
 
 const tasksList = [];
@@ -293,6 +401,7 @@ const pipelineBody = document.getElementById("pipeline_body");
 const tasksSectionBody = document.getElementById("tasks_section_body");
 const activityList = document.getElementById("activity-list");
 
+// Return progress percentage based on task status
 function calculateProgress(status) {
   if (status === "In Progress") return 50;
   if (status === "Pending Review") return 85;
@@ -300,6 +409,7 @@ function calculateProgress(status) {
   return 10;
 }
 
+// Return CSS color class based on task status
 function getStatusColorClass(status) {
   if (status === "In Progress") return "status-progress";
   if (status === "Pending Review") return "status-review";
@@ -307,6 +417,7 @@ function getStatusColorClass(status) {
   return "status-active";
 }
 
+// Build progress bar HTML starting at 0% with target values stored in data-target
 function createProgressBarHTML(status, progress) {
   const colorClass = getStatusColorClass(status);
   const displayPercent = status === "Active" ? 0 : progress;
@@ -321,6 +432,7 @@ function createProgressBarHTML(status, progress) {
   `;
 }
 
+// Smoothly animate percentage text from start to end value
 function animateNumber(element, start, end, duration) {
   const startTime = performance.now();
 
@@ -340,6 +452,7 @@ function animateNumber(element, start, end, duration) {
   requestAnimationFrame(update);
 }
 
+// Trigger width and number animations for all progress bars inside a container
 function animateBarsInContainer(container) {
   requestAnimationFrame(function () {
     const wrappers = container.querySelectorAll(".progress-wrapper");
@@ -355,6 +468,7 @@ function animateBarsInContainer(container) {
   });
 }
 
+// Create a new task and refresh all views
 taskForm.addEventListener("submit", function (e) {
   e.preventDefault();
 
@@ -376,6 +490,7 @@ taskForm.addEventListener("submit", function (e) {
   tasksList.push(newTask);
   updateAll();
   addRecentActivity("Added task: " + newTask.name + " (" + newTask.department + ")");
+  console.log("Added task: " + newTask.name + " (" + newTask.department + ")");
 
   modal.close();
   taskForm.reset();
@@ -384,12 +499,14 @@ taskForm.addEventListener("submit", function (e) {
 // =========================================
 // 5. RENDERING, FILTERING, TEAM AND PROFILE
 // =========================================
+// Refresh dashboard table, KPI counters, and tasks section
 function updateAll() {
   renderDashboardTable();
   updateCounters();
   renderTasksSection();
 }
 
+// Render all studio tasks in the Dashboard table
 function renderDashboardTable() {
   pipelineBody.innerHTML = "";
 
@@ -414,6 +531,7 @@ function renderDashboardTable() {
 
 const filterButtons = document.querySelectorAll(".dept-filter-btn[data-dept]");
 
+// Handle department filter button clicks
 for (let i = 0; i < filterButtons.length; i++) {
   filterButtons[i].addEventListener("click", function () {
     for (let j = 0; j < filterButtons.length; j++) {
@@ -426,6 +544,7 @@ for (let i = 0; i < filterButtons.length; i++) {
   });
 }
 
+// Render filtered tasks with interactive status dropdowns
 function renderTasksSection() {
   tasksSectionBody.innerHTML = "";
 
@@ -478,6 +597,7 @@ function renderTasksSection() {
         renderDashboardTable();
         updateCounters();
         addRecentActivity("Updated " + task.name + " to " + task.status);
+        console.log("Updated " + task.name + " to " + task.status);
       });
 
       row.querySelector(".status-cell").appendChild(statusSelect);
@@ -488,6 +608,7 @@ function renderTasksSection() {
   animateBarsInContainer(tasksSectionBody);
 }
 
+// Count tasks per status and update the 4 KPI cards
 function updateCounters() {
   let activeCount = 0;
   let progressCount = 0;
@@ -507,6 +628,7 @@ function updateCounters() {
   document.getElementById("active-approved-count").textContent = approvedCount;
 }
 
+// Return avatar image HTML or initials circle fallback
 function getAvatarHTML(user, sizeClass) {
   if (user.avatar) {
     return `<img src="${user.avatar}" alt="${user.name}" class="avatar-circle ${sizeClass}" />`;
@@ -515,6 +637,7 @@ function getAvatarHTML(user, sizeClass) {
   return `<div class="avatar-circle ${sizeClass}">${initials}</div>`;
 }
 
+// Render all team member cards in the Team section
 function renderTeamSection() {
   const teamGrid = document.getElementById("team-grid");
   teamGrid.innerHTML = "";
@@ -537,6 +660,7 @@ function renderTeamSection() {
   }
 }
 
+// Render the logged-in user's details in the Profile section
 function renderProfileSection() {
   const profileContainer = document.getElementById("profile-content");
   if (!currentUser) {
@@ -557,6 +681,7 @@ function renderProfileSection() {
   `;
 }
 
+// Append a new log entry to the Recent Activity list
 function addRecentActivity(message) {
   const li = document.createElement("li");
   li.textContent = message;

@@ -489,6 +489,21 @@ main {
   min-height: 16px;
 }
 
+.link-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent-color);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  width: fit-content;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
 /* ========================================= 8. PROGRESS BARS ========================================= */
 .progress-wrapper {
   display: flex;
