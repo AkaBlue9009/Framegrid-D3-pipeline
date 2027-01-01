@@ -692,3 +692,43 @@ function addRecentActivity(message) {
 // 6. INITIALIZATION
 // =========================================
 updateAuthUI();
+
+// Fetch external team members from public API (JSONPlaceholder)
+function loadExternalTeamMembers() {
+  fetch("https://jsonplaceholder.typicode.com/users")
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      return response.json();
+    })
+    .then(function (data) {
+      const externalUsers = data.slice(0, 3);
+
+      for (let i = 0; i < externalUsers.length; i++) {
+        const apiUser = externalUsers[i];
+        const nameParts = apiUser.name.split(" ");
+
+        usersList.push({
+          firstName: nameParts[0],
+          lastName: nameParts[1] || "Artist",
+          name: apiUser.name,
+          phone: apiUser.phone,
+          email: apiUser.email.toLowerCase(),
+          password: "1234",
+          role: "Operator",
+          avatar: "",
+        });
+      }
+
+      populateAssignedSelect();
+      renderTeamSection();
+      console.log("External team members loaded via Fetch API:", externalUsers.length);
+    })
+    .catch(function (error) {
+      console.error("Fetch API error:", error);
+    });
+}
+
+loadExternalTeamMembers();
+
